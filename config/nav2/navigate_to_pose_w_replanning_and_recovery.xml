@@ -1,5 +1,5 @@
 <!--
-  FiveAges W2：NavigateToPose，1 Hz 重规划；全局路径由 Smac 内置平滑，不经 BT SmoothPath。
+  FiveAges W2：NavigateToPose，0.5 Hz 重规划；全局路径由 Smac 内置平滑，不经 BT SmoothPath。
 -->
 <root BTCPP_format="4" main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
@@ -7,7 +7,7 @@
       <PipelineSequence name="NavigateWithReplanning">
         <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
         <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
-        <RateController hz="1.0">
+        <RateController hz="0.5">
           <RecoveryNode number_of_retries="1" name="ComputePathToPose">
             <ComputePathToPose goal="{goal}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
             <Sequence>

@@ -1,5 +1,5 @@
 <!--
-  FiveAges W2：1 Hz 重规划 + RemovePassedGoals；全局路径仅由 SmacPlanner2D 内置平滑（不再叠 BT SmoothPath）。
+  FiveAges W2：0.5 Hz 重规划 + 每拍 RemovePassedGoals；全局路径仅由 SmacPlanner2D 内置平滑（不再叠 BT SmoothPath）。
 -->
 <root BTCPP_format="4" main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
@@ -7,12 +7,10 @@
       <PipelineSequence name="NavigateWithReplanning">
         <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
         <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
-        <RateController hz="1.0">
+        <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.60"/>
+        <RateController hz="0.5">
           <RecoveryNode number_of_retries="1" name="ComputePathThroughPoses">
-            <ReactiveSequence>
-              <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.55"/>
-              <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
-            </ReactiveSequence>
+            <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
             <Sequence>
               <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
               <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
