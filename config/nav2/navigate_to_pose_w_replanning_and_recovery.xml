@@ -7,6 +7,14 @@
       <PipelineSequence name="NavigateWithReplanning">
         <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
         <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
+        <Fallback name="AutoNearGoalController">
+          <Sequence name="UsePreciseNearGoal">
+            <GetCurrentPose current_pose="{current_pose}" global_frame="map" robot_base_frame="base_footprint"/>
+            <ArePosesNear ref_pose="{current_pose}" target_pose="{goal}" global_frame="map" tolerance="1.25"/>
+            <SetBlackboard value="FollowPathPrecise" output_key="active_controller"/>
+          </Sequence>
+          <SetBlackboard value="{selected_controller}" output_key="active_controller"/>
+        </Fallback>
         <RateController hz="0.5">
           <RecoveryNode number_of_retries="1" name="ComputePathToPose">
             <ComputePathToPose goal="{goal}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
@@ -17,7 +25,7 @@
           </RecoveryNode>
         </RateController>
         <RecoveryNode number_of_retries="1" name="FollowPath">
-          <FollowPath path="{path}" controller_id="{selected_controller}" goal_checker_id="stopped_goal_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
+          <FollowPath path="{path}" controller_id="{active_controller}" goal_checker_id="stopped_goal_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
           <Sequence>
             <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
             <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>

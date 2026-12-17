@@ -17,8 +17,17 @@
             </Sequence>
           </RecoveryNode>
         </RateController>
+        <Fallback name="AutoNearGoalController">
+          <Sequence name="UsePreciseNearGoal">
+            <GetPoseFromPath path="{path}" index="-1" pose="{final_goal_pose}"/>
+            <GetCurrentPose current_pose="{current_pose}" global_frame="map" robot_base_frame="base_footprint"/>
+            <ArePosesNear ref_pose="{current_pose}" target_pose="{final_goal_pose}" global_frame="map" tolerance="1.25"/>
+            <SetBlackboard value="FollowPathPrecise" output_key="active_controller"/>
+          </Sequence>
+          <SetBlackboard value="{selected_controller}" output_key="active_controller"/>
+        </Fallback>
         <RecoveryNode number_of_retries="1" name="FollowPath">
-          <FollowPath path="{path}" controller_id="{selected_controller}" goal_checker_id="stopped_goal_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
+          <FollowPath path="{path}" controller_id="{active_controller}" goal_checker_id="stopped_goal_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
           <Sequence>
             <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
             <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
